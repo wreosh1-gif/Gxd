@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FancyFonts Pro | Aesthetic Bio Generator</title>
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;500;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #8b5cf6;
+            --secondary: #d946ef;
+            --bg: #0f172a;
+            --card-bg: #1e293b;
+            --text-main: #f8fafc;
+            --text-dim: #94a3b8;
+            --gradient: linear-gradient(135deg, #8b5cf6 0%, #d946ef 100%);
+        }
+
+        * { box-sizing: border-box; transition: all 0.2s ease; }
+
+        body {
+            font-family: 'Space Grotesk', sans-serif;
+            background-color: var(--bg);
+            color: var(--text-main);
+            margin: 0;
+            display: flex;
+            justify-content: center;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .app-container { max-width: 550px; width: 100%; margin-top: 30px; }
+
+        header { text-align: center; margin-bottom: 30px; }
+
+        h1 {
+            font-size: 2.8rem;
+            background: var(--gradient);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin: 0;
+            font-weight: 700;
+            letter-spacing: -1px;
+        }
+
+        header p { color: var(--text-dim); font-size: 0.9rem; margin-top: 5px; }
+
+        .input-wrapper {
+            background: var(--card-bg);
+            padding: 2px;
+            border-radius: 20px;
+            box-shadow: 0 0 30px rgba(139, 92, 246, 0.15);
+            margin-bottom: 25px;
+            border: 1px solid #334155;
+        }
+
+        textarea {
+            width: 100%;
+            background: transparent;
+            border: none;
+            color: white;
+            padding: 20px;
+            font-size: 1.2rem;
+            outline: none;
+            resize: none;
+            min-height: 100px;
+            font-family: inherit;
+        }
+
+        .results-grid { display: grid; gap: 12px; }
+
+        .font-item {
+            background: var(--card-bg);
+            padding: 18px;
+            border-radius: 15px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border: 1px solid #334155;
+            cursor: pointer;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .font-item:hover {
+            border-color: var(--primary);
+            background: #243049;
+            transform: scale(1.01);
+        }
+
+        .font-item:active { transform: scale(0.98); }
+
+        .font-preview {
+            font-size: 1.25rem;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            max-width: 80%;
+        }
+
+        .copy-status {
+            font-size: 0.7rem;
+            font-weight: bold;
+            color: var(--secondary);
+            text-transform: uppercase;
+            opacity: 0.6;
+        }
+
+        .ad-banner {
+            margin-bottom: 20px;
+            padding: 10px;
+            text-align: center;
+            background: rgba(255,255,255,0.03);
+            border-radius: 10px;
+            font-size: 0.8rem;
+            color: #475569;
+        }
+
+        /* توست بسيط عند النسخ */
+        #toast {
+            position: fixed;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: var(--gradient);
+            padding: 10px 25px;
+            border-radius: 50px;
+            font-weight: bold;
+            display: none;
+            z-index: 100;
+        }
+    </style>
+</head>
+<body>
+
+<div id="toast">Copied to Clipboard! ✨</div>
+
+<div class="app-container">
+    <header>
+        <h1>FancyFonts.ai</h1>
+        <p>Premium Aesthetic Text for US Audience</p>
+    </header>
+
+    <div class="ad-banner">Sponsored Ad Space</div>
+
+    <div class="input-wrapper">
+        <textarea id="mainInput" placeholder="Type or paste here..." oninput="generate()"></textarea>
+    </div>
+
+    <div id="results" class="results-grid">
+        </div>
+</div>
+
+<script>
+    const alphabets = {
+        script: "𝓪𝓫𝓬𝓭𝓮𝓯𝓰𝓱𝓲𝓳𝓴𝓵𝓶𝓷𝓸𝓹𝓺𝓻𝓼𝓽𝓾𝓿𝔀𝔁𝔂𝔃𝓐𝓑𝓒𝓓𝓔𝓕𝓖𝓗𝓘𝓙𝓚𝓛𝓜𝓝𝓞𝓟𝓠𝓡𝓢𝓣𝓤𝓥𝓦𝓧𝓨𝓩",
+        bold: "𝐚𝐛𝐜𝐝𝐞𝐟𝐠𝐡𝐢𝐣𝐤𝐥𝐦𝐧𝐨𝐩𝐪𝐫𝐬𝐭𝐮𝐯𝐰𝐱𝐲𝐳𝐀𝐁𝐂𝐃𝐄𝐅𝐆𝐇𝐈𝐉𝐊𝐋𝐌𝐍𝐎𝐏Ｑ𝐑𝐒𝐓𝐔𝐕𝐖𝐗𝐘𝐙",
+        gothic: "𝔞𝔟𝔠𝔡𝔢𝔣𝔤𝔥𝔦𝔧𝔨𝔩𝔪𝔫𝔬𝔭𝔮𝔯𝔰𝔱𝔲𝔳𝔴𝔵𝔶𝔷𝔄𝔅ℭ𝔇𝔈𝔉𝔊ℌℑ𝔍𝔎𝔏𝔐𝔑𝔒𝔓𝔔ℜ𝔖𝔗𝔘𝔙𝔚𝔛𝔜ℨ",
+        bubble: "ⓐⓑⓒⓓⓔⓕⓖⓗⓘⓙⓚⓛⓜⓝⓞⓟⓠⓡⓢⓣⓤⓥⓦⓧⓨⓩⒶⒷⒸⒹⒺⒻⒼⒽⒾⒿⓀⓁⓂⓃⓄⓅⓆⓇⓈⓉⓊⓋⓌⓍⓎⓏ",
+        square: "🄰🄱🄲🄳🄴🄵🄶🄷🄸🄹🄺🄻🄼🄽🄾🄿🅀🅁🅂🅃🅄🅅🅆🅇🅈🅉🄰🄱🄲🄳🄴🄵🄶🄷🄸🄹🄺🄻🄼🄽🄾🄿🅀🅁🅂🅃🅄🅅🅆🅇🅈🅉",
+        tiny: "ᵃᵇᶜᵈᵉᶠᵍʰⁱʲᵏˡᵐⁿᵒᵖᵠʳˢᵗᵘᵛʷˣʸᶻᴬᴮᶜᴰᴱᶠᴳᴴᴵᴶᴷᴸᴹᴺᴼᴾᵠᴿˢᵀᵁⱽᵂˣʸᶻ"
+    };
+    const normal = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ";
+
+    function mapText(text, target) {
+        return text.split('').map(c => {
+            const i = normal.indexOf(c);
+            return i > -1 ? target[i] : c;
+        }).join('');
+    }
+
+    function generate() {
+        const val = document.getElementById('mainInput').value;
+        const res = document.getElementById('results');
+        res.innerHTML = '';
+        if (!val) return;
+
+        const styles = [
+            { text: mapText(val, alphabets.script) },
+            { text: mapText(val, alphabets.bold) },
+            { text: mapText(val, alphabets.gothic) },
+            { text: mapText(val, alphabets.bubble) },
+            { text: mapText(val, alphabets.square) },
+            { text: mapText(val, alphabets.tiny) },
+            { text: `✨ ${val} ✨` },
+            { text: `𓆩 ${val} 𓆪` },
+            { text: `×º°”˜` + val + `˜”°º×` },
+            { text: `【` + val + `】` },
+            { text: `『` + val + `』` },
+            { text: `⚡ ${val} ⚡` },
+            { text: val.split('').reverse().join('') },
+            { text: `(っ◔◡◔)っ ${val}` },
+            { text: `[̲̅${val}]` },
+            { text: `ミ★ ${val} ★彡` },
+            { text: `◦•●◉✿ ${val} ✿◉●•◦` },
+            { text: `◤ ${val} ◢` },
+            { text: `░ ${val} ░` },
+            { text: `☠︎ ${val} ☠︎` },
+            { text: `☾ ${val} ☽` }
+        ];
+
+        styles.forEach(s => {
+            const div = document.createElement('div');
+            div.className = 'font-item';
+            div.innerHTML = `<div class="font-preview">${s.text}</div><div class="copy-status">Click to Copy</div>`;
+            div.onclick = () => copyText(s.text);
+            res.appendChild(div);
+        });
+    }
+
+    function copyText(text) {
+        navigator.clipboard.writeText(text).then(() => {
+            const toast = document.getElementById('toast');
+            toast.style.display = 'block';
+            setTimeout(() => { toast.style.display = 'none'; }, 1500);
+            
+            // الربح: يفتح الإعلان عند كل نسخة ثانية مثلاً لزيادة الأرباح دون إزعاج كبير
+            // window.open('رابط_أدستيرا_المباشر', '_blank');
+        });
+    }
+</script>
+</body>
+</html>
